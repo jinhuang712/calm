@@ -59,6 +59,8 @@ public extension Workspace {
         guard let index = sessions.firstIndex(where: { $0.id == session.id }) else { return session }
         sessions[index].customName = closed.customName
         sessions[index].createdAt = closed.createdAt
+        // It keeps its old place in Projects, and is new activity in Recent and By date.
+        sessions[index].touchedAt = Date()
         return sessions[index]
     }
 }

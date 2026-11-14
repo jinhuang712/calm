@@ -65,9 +65,13 @@ public extension Workspace {
     }
 
     /// Every session in the sidebar's order, pinned ones first: ⌘1…9 and ⌃Tab count these, so
-    /// a number always means the place on screen.
-    func sidebarSessions(heldIn order: [Session.ID]? = nil) -> [Session] {
-        pinnedSessions(heldIn: order) + sidebarProjects.flatMap { unpinnedSessions(in: $0.id) }
+    /// a number always means the place on screen, in whichever view the sidebar is. `frozen` is
+    /// the clock the time views keep while the pointer is on the list.
+    func sidebarSessions(heldIn order: [Session.ID]? = nil, frozen: [Session.ID: Date]? = nil) -> [Session] {
+        let rest = shownMode.isTimed
+            ? recentSessions(frozen: frozen)
+            : sidebarProjects.flatMap { unpinnedSessions(in: $0.id) }
+        return pinnedSessions(heldIn: order) + rest
     }
 
     /// Pins or unpins `id`. A session on screen is never out of sight in the sidebar, so if its

@@ -108,6 +108,10 @@ public struct Session: Identifiable, Codable, Hashable, Sendable {
     /// When the user pinned the session to the top of the sidebar, nil if they didn't (`WorkspacePins`).
     /// Not `isPinned`, which keeps a session in its project.
     public var pinnedAt: Date?
+    /// When the session was opened or reopened, for Recent and By date (`recencyDate`). A session
+    /// that comes back keeps its `createdAt`, so this is what says it is new again. Nil in older
+    /// state files.
+    public var touchedAt: Date?
 
     public var isScratch: Bool {
         scratchFolder != nil
@@ -129,6 +133,7 @@ public struct Session: Identifiable, Codable, Hashable, Sendable {
         self.isPinned = isPinned
         self.state = state
         self.createdAt = createdAt
+        touchedAt = createdAt
     }
 
     /// Name of the persistent (zmx) session that keeps this shell alive across quits.
@@ -230,7 +235,7 @@ public struct Session: Identifiable, Codable, Hashable, Sendable {
 extension Session {
     private enum CodingKeys: String, CodingKey {
         case id, projectID, title, workingDirectory, isPinned, state, stateSince, lastReport, agent, createdAt
-        case customName, lastConversation, scratchFolder, resumesWhenOpened, turnStartedAt, pinnedAt
+        case customName, lastConversation, scratchFolder, resumesWhenOpened, turnStartedAt, pinnedAt, touchedAt
     }
 
     /// Decodes as the compiler would, except for the agent fields: a state file that names an
@@ -255,6 +260,7 @@ extension Session {
         resumesWhenOpened = try container.decodeIfPresent(Bool.self, forKey: .resumesWhenOpened)
         turnStartedAt = try container.decodeIfPresent(Date.self, forKey: .turnStartedAt)
         pinnedAt = try container.decodeIfPresent(Date.self, forKey: .pinnedAt)
+        touchedAt = try container.decodeIfPresent(Date.self, forKey: .touchedAt)
     }
 }
 
@@ -294,6 +300,12 @@ public struct Workspace: Codable, Hashable, Sendable {
     public var windowFullScreen: Bool?
     /// True while the sidebar's Pinned group is folded, nil otherwise.
     public var pinnedIsCollapsed: Bool?
+    /// The sidebar's view; nil is Projects, so a state file from before the views reads as it did
+    /// (`SidebarMode`).
+    public var sidebarMode: SidebarMode?
+    /// The days By date the user folded or opened against their default, by `SidebarDay.rawValue`.
+    /// Nil while every day is as it starts.
+    public var foldedDays: [String: Bool]?
 
     public init() {}
 

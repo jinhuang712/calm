@@ -10,7 +10,11 @@ public extension Workspace {
         if session.pinnedAt != nil {
             return pinnedIsCollapsed == true
         }
-        return project(session.projectID)?.isCollapsed ?? false
+        switch shownMode {
+        case .projects: return project(session.projectID)?.isCollapsed ?? false
+        case .recent: return false
+        case .date: return isFolded(SidebarDay(session.recencyDate))
+        }
     }
 
     /// Opens the group holding `sessionID` if it is collapsed. A session put on screen is never
@@ -20,7 +24,9 @@ public extension Workspace {
         if session.pinnedAt != nil {
             pinnedIsCollapsed = nil
         } else {
+            // Both places, whatever the view: the one the user switches to has it open.
             setCollapsed(session.projectID, false)
+            setFolded(SidebarDay(session.recencyDate), false)
         }
     }
 }

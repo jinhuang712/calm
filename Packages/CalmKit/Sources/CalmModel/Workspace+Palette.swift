@@ -8,6 +8,9 @@ public extension Workspace {
             projects[index].isCollapsed = collapsed
         }
         pinnedIsCollapsed = collapsed ? true : nil
+        for day in SidebarDay.allCases {
+            setFolded(day, collapsed)
+        }
     }
 
     /// Chooses no session, as closing the one in front does: the main area shows what waits for a

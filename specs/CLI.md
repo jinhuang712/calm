@@ -57,7 +57,7 @@ Agents learn these commands from Calm's `calm` skill, which all four agents get 
   ```
   a1b2c3d4  needs-you   calm    Fix flaky test  Claude Code /Users/me/dev/calm
   ```
-- The order is not specified: take a session by its id, never by its place. ⬜ Today the output still follows the sidebar. That ends with the sidebar views (M10, decided 2026-11-14), because the sidebar will have three views and a script's output must not follow a click.
+- The order is not specified: take a session by its id, never by its place. It used to follow the sidebar. That ended with the sidebar views (decided 2026-11-14), because the sidebar has three views and a script's output must not follow a click. Calm prints the sessions as they started, which no script should rely on.
 - Starts Calm in the background when needed. The session id came first on 2026-10-13, so that a fork can be looked up.
 
 ### `calm fork ["<prompt>"] [--background] [--in <folder>] [--session <id>]`

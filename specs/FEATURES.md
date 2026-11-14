@@ -133,9 +133,9 @@ A fast, correct terminal on libghostty. **Settings:** none beyond the Ghostty co
 
 The session is the unit of work: a conversation with a goal, a folder, an agent and a history. Tabs and panes only show a session. What an action touches (shell, folder, conversation) is in [DESIGNS.md → A session is a shell, a folder and a conversation](../DESIGNS.md#a-session-is-a-shell-a-folder-and-a-conversation).
 
-The sidebar groups sessions in this order: Pinned, Scratch, Projects, Folders. This is the **Projects** view. Two more views, Recent and By date, are planned (⬜ M10, below). **Settings:** 1, `auto-grouping = false` under `[sidebar]` in `~/.config/calm/config.toml` (Settings → General). Off, sessions stay in their first group. ⌘⇧, reloads it. The views add no setting.
+The sidebar groups sessions in this order: Pinned, Scratch, Projects, Folders. This is the **Projects** view. Two more views, Recent and By date, come below. **Settings:** 1, `auto-grouping = false` under `[sidebar]` in `~/.config/calm/config.toml` (Settings → General). Off, sessions stay in their first group. ⌘⇧, reloads it. The views add no setting.
 
-- **Views** (⬜ planned, M10): a button left of the search field switches the sidebar between **Projects**, **Recent** and **By date**. The view is saved with the sidebar, so a launch or a Restart brings it back (specs/UIUX.md → Layout).
+- **Views:** a button left of the search field switches the sidebar between **Projects**, **Recent** and **By date**. The view is saved with the sidebar, so a launch or a Restart brings it back (specs/UIUX.md → Layout).
 - **Recent** is one list under Pinned, newest activity first, with no headers. **By date** is the same list under **TODAY**, **YESTERDAY**, **PREVIOUS 7 DAYS** and **EARLIER**. Today and Yesterday are open, and the older two fold to a line of state marks. The four days are fixed.
 - In both, every card gets the project line a pinned card has: the project's mark and name, "Scratch", or the folder's name. Pinned stays on top in all three views. Scratch is a row, not a group.
 - **The order is the time on the card:** a working card's turn length, else the last report. A prompt sent, a turn that ends or asks, and a closed session reopened or resumed move a row. Opening a session, a tool step, a rename and a `cd` do not. A state never moves a row.
@@ -172,7 +172,7 @@ The sidebar groups sessions in this order: Pinned, Scratch, Projects, Folders. T
 - A collapsed project is one line of state marks: three working agents are three blue rings, four or more a ring and a number. Waiting tints it amber. Opening a session unfolds its group.
 - The folder comes from Ghostty's shell integration (zsh, fish, elvish), else from the shell process every couple of seconds.
 
-**Gap:** Recent and By date are planned (⬜ M10). The old file marked this feature 🚧 and named no other gap. Name it, or mark the feature ✅ once M10 ships.
+**Gap:** Recent and By date (M10) are built and tested on the model and headless snapshots only. Not tried by hand: the view button's menu in a real window, a row gliding to its new place, the hold under the pointer, and By date after midnight, which draws its days again only with the next change. The old file marked this feature 🚧 and named no other gap.
 
 #### Pinned is the one group that reorders (decided 2026-11-07)
 

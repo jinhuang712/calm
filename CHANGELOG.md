@@ -8,7 +8,11 @@ What changed in each release of Calm Terminal. Before 1.0 anything may change be
 - A window that fills the screen keeps macOS's rounded corners. Calm used to make them square.
 
 ### Sidebar
+- Two more views beside Projects: **Recent**, one list with the newest activity first, and **By date**, the same list under Today, Yesterday, Previous 7 days and Earlier (the older two start folded). A button left of the search field switches them, and so do ⌘P and View → Sidebar View. Every card names its project on a line above the title. The list holds still while the pointer is over it, as Pinned does.
 - Shrink cards to fit folds idle cards first. Working cards, cards that wait for you and idle cards with shells running keep their size longest. Every card in a group used to step down together.
+
+### Command line
+- `calm list` no longer follows the sidebar's order, which now depends on the view. It promises no order: take a session by its id.
 
 ### Wording
 - ⌘T is called **New Shell** in the menu, the sidebar footer, the welcome page, a project's home and Settings. It always opened a shell, while ⌘N's rows open an agent, so the two were not both New Session.

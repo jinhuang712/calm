@@ -74,13 +74,19 @@ struct ViewButton: View {
 
     var body: some View {
         Menu {
-            Picker("Sidebar view", selection: Binding(get: { mode }, set: choose)) {
-                ForEach(SidebarMode.allCases, id: \.self) { mode in
-                    Text(mode.title).tag(mode)
+            // Buttons with a check on the view that is showing, not a Picker: its binding would
+            // take `choose` into a Sendable closure.
+            ForEach(SidebarMode.allCases, id: \.self) { option in
+                Button {
+                    choose(option)
+                } label: {
+                    if option == mode {
+                        Label(option.title, systemImage: "checkmark")
+                    } else {
+                        Text(option.title)
+                    }
                 }
             }
-            .pickerStyle(.inline)
-            .labelsHidden()
         } label: {
             ModeGlyph(mode: mode, color: hovering ? style.primary : style.secondary)
                 .frame(width: 38.scaled, height: 38.scaled)

@@ -53,10 +53,11 @@ Agents learn these commands from Calm's `calm` skill, which all four agents get 
 
 ### `calm list`
 
-- Prints one line per open session, in sidebar order, with tabs between: session id, state, project, title, agent (`-` for none), folder. `calm show` and `--session` take the id.
+- Prints one line per open session, with tabs between: session id, state, project, title, agent (`-` for none), folder. `calm show` and `--session` take the id.
   ```
   a1b2c3d4  needs-you   calm    Fix flaky test  Claude Code /Users/me/dev/calm
   ```
+- The order is not specified: take a session by its id, never by its place. ⬜ Today the output still follows the sidebar. That ends with the sidebar views (M10, decided 2026-11-14), because the sidebar will have three views and a script's output must not follow a click.
 - Starts Calm in the background when needed. The session id came first on 2026-10-13, so that a fork can be looked up.
 
 ### `calm fork ["<prompt>"] [--background] [--in <folder>] [--session <id>]`

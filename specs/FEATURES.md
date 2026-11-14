@@ -133,7 +133,15 @@ A fast, correct terminal on libghostty. **Settings:** none beyond the Ghostty co
 
 The session is the unit of work: a conversation with a goal, a folder, an agent and a history. Tabs and panes only show a session. What an action touches (shell, folder, conversation) is in [DESIGNS.md → A session is a shell, a folder and a conversation](../DESIGNS.md#a-session-is-a-shell-a-folder-and-a-conversation).
 
-The sidebar groups sessions in this order: Pinned, Scratch, Projects, Folders. **Settings:** 1, `auto-grouping = false` under `[sidebar]` in `~/.config/calm/config.toml` (Settings → General). Off, sessions stay in their first group. ⌘⇧, reloads it.
+The sidebar groups sessions in this order: Pinned, Scratch, Projects, Folders. This is the **Projects** view. Two more views, Recent and By date, are planned (⬜ M10, below). **Settings:** 1, `auto-grouping = false` under `[sidebar]` in `~/.config/calm/config.toml` (Settings → General). Off, sessions stay in their first group. ⌘⇧, reloads it. The views add no setting.
+
+- **Views** (⬜ planned, M10): a button left of the search field switches the sidebar between **Projects**, **Recent** and **By date**. The view is saved with the sidebar, so a launch or a Restart brings it back (specs/UIUX.md → Layout).
+- **Recent** is one list under Pinned, newest activity first, with no headers. **By date** is the same list under **TODAY**, **YESTERDAY**, **PREVIOUS 7 DAYS** and **EARLIER**. Today and Yesterday are open, and the older two fold to a line of state marks. The four days are fixed.
+- In both, every card gets the project line a pinned card has: the project's mark and name, "Scratch", or the folder's name. Pinned stays on top in all three views. Scratch is a row, not a group.
+- **The order is the time on the card:** a working card's turn length, else the last report. A prompt sent, a turn that ends or asks, and a closed session reopened or resumed move a row. Opening a session, a tool step, a rename and a `cd` do not. A state never moves a row.
+- The list holds still while the pointer is over it, and until it rests for 1.5 s, as in Pinned. Then rows glide to their place. A reopened session (⌘⇧T, the welcome page, **Earlier in *project***) counts as new activity in Recent and By date, and returns to its group in Projects.
+- Project headers, their ⋯ and start buttons, and dragging a project exist only in Projects. **Move to Project** and **Keep as Project…** stay in the session menu. A project with no open session has no header in Recent and By date. Its home opens from ⌘O, the welcome page or `calm open`.
+- ⌘1…9, ⌘⇧[ ] and ⌃Tab follow the place on screen in every view, Pinned first. ⌘K, the welcome page, a project's home and the **WAITING ON YOU** cards do not change. Choosing a session in a folded day opens that day. `auto-grouping` only changes Projects. `calm list` has no order (specs/CLI.md → `calm list`).
 
 - **Scratch:** **⌘⇧N** or **New Scratch Session** starts a session in a new empty folder under `~/.local/share/calm/scratch`. It runs ⌘N's agent (F15), or a shell with no agent.
 - Only ⌘⇧N makes one: ⌘T or a split from it opens a normal session in the home folder. Calm marks the scratch root as trusted in `~/.claude.json`, so Claude Code does not ask.
@@ -164,7 +172,7 @@ The sidebar groups sessions in this order: Pinned, Scratch, Projects, Folders. *
 - A collapsed project is one line of state marks: three working agents are three blue rings, four or more a ring and a number. Waiting tints it amber. Opening a session unfolds its group.
 - The folder comes from Ghostty's shell integration (zsh, fish, elvish), else from the shell process every couple of seconds.
 
-**Gap:** the old file marked this feature 🚧 and named no gap. Name the gap, or mark it ✅.
+**Gap:** Recent and By date are planned (⬜ M10). The old file marked this feature 🚧 and named no other gap. Name it, or mark the feature ✅ once M10 ships.
 
 #### Pinned is the one group that reorders (decided 2026-11-07)
 
@@ -180,6 +188,21 @@ The sidebar groups sessions in this order: Pinned, Scratch, Projects, Folders. *
 
 - **Instead of:** keeping a closed session's card in Pinned, or asking before closing.
 - **Why:** ⌘W means the work is done. A closed card would need a state of its own and manual cleaning. ⌘K and the project's **Earlier** list find the conversation, and a reopened session comes back unpinned.
+
+#### Recent and By date reorder rows, with Pinned's guard (decided 2026-11-14)
+
+- **Instead of:** keeping rows still in every view, or moving a row when its state changes.
+- **Why:** the user asked to find sessions by when they were touched, and a list in that order must move when one is. A state still never moves a row. Pinned's guard keeps the list from moving under the pointer. The cost is that ⌘1…9 follow a changing order, as they do in Pinned.
+
+#### The order is the time on the card, and looking is not activity (decided 2026-11-14)
+
+- **Instead of:** counting a visit as activity, or a clock of its own.
+- **Why:** the time on the card is the user's own idea of "last", so the order can be checked by reading the cards. A visit would reshuffle the list under ⌃Tab and ⌘1…9 while the user moves through it.
+
+#### By date counts from the last activity (decided 2026-11-14)
+
+- **Instead of:** the day a session started.
+- **Why:** a session in daily use for weeks would hide under Earlier.
 
 #### Opening a project starts nothing
 

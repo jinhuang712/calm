@@ -28,6 +28,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done.
 | **M7** Session actions | rename, resume, fork, new agent sessions, restart | F12, F15 | M3, M4 | ✅ |
 | **M8** Find | ⌘F in a session: the field, Calm's own marks, the map of the scrollback | F16 | M5 | 🟨 built, exit criteria open |
 | **M9** Find, further | `.*` patterns, and the whole session for full-screen programs | F16 | M8 | 🟨 built, exit criteria open |
+| **M10** Sidebar views | Recent and By date beside Projects, and the button that switches them | F2 | M2 | ⬜ |
 
 Not yet used in real life: the OpenCode plugin has run only against a fake context, and M7's resume and fork have not run with a real OpenCode.
 
@@ -133,7 +134,6 @@ Not yet used in real life: the OpenCode plugin has run only against a fake conte
 
 | Feature | Depends on | Discussed |
 |---|---|---|
-| Sidebar ordering beyond dragging a project's header | What to order: projects automatically, or sessions inside a project | ⬜ not yet |
 | Reaching a session from another device (`calm attach`, `calm watch`) | Whether a second client of another size breaks Calm's pane (not checked) | ⬜ not yet |
 | Telling a nested pi or OpenCode from the session's own | `calm status --agent …` sends no process ancestors, so a nested agent of the same kind is not told apart | ⬜ not yet |
 | Whether a subagent's tool calls fire the parent's hooks | The live line shows the parent's steps. A real check with Claude Code is needed | ⬜ not yet |

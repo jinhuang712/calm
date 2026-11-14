@@ -25,7 +25,7 @@ The window has up to three columns: the sidebar (the periphery, where status liv
 
 ```
 ┌─────────────────────────┬──────────────────┬───────────────────────────┐
-│ ⌕ Search sessions   ⌘ K │ calm ⎇ main +52  │ ▦ fix link marks        ⋯ │
+│ ▤ ⌕ Search sessions ⌘ K │ calm ⎇ main +52  │ ▦ fix link marks        ⋯ │
 │ ▾ ▦ CALM                │ CHANGES 2        │   ~/dev/apps/calm         │
 │ ┌─────────────────────┐ │ M specs/UIUX.md   +12  │                           │
 │ │ C fix link marks 4m │ │ FILES            │   (the agent's own TUI,   │
@@ -36,7 +36,10 @@ The window has up to three columns: the sidebar (the periphery, where status liv
   sidebar (periphery)       files (⌘\)         main area: the session, or a viewed file
 ```
 
-- **Sidebar:** session groups and session cards, in `SidebarView`. A soft **Search sessions ⌘K** field under the traffic lights opens search.
+- **Sidebar:** session groups and session cards, in `SidebarView`. A soft **Search sessions ⌘K** field under the traffic lights opens search. A view button stands left of it (below).
+- **View button** (⬜ planned, M10): a square button with its own edge, left of the search field on the same row and as tall as the field. Its 5×5 pixel glyph shows the view: four tiles for Projects, bars that fade for Recent, a header bar over rows for By date.
+- A click opens Calm's own menu under the button: the three views, a check on the current one. ↑ ↓ move, ↵ chooses, Esc closes. Under the pointer it says "Sidebar view: Recent". The glyph has no name, so ⌘P has one row per view and the View menu has three items. There is no key.
+- **Recent and By date** (⬜ planned, M10): the groups below are the Projects view. Recent is one list under Pinned with no headers. By date puts the list under **TODAY**, **YESTERDAY**, **PREVIOUS 7 DAYS** and **EARLIER**, drawn like a group header. Today and Yesterday are open, and the older two fold to a line of state marks (A folded group). Every card gets the project line of a pinned card, at every card size. See specs/FEATURES.md → F2.
 - **Groups:** scratch sessions, then projects (names in uppercase), then folder groups. A folder group shows its name and, under it, the parent folder in tertiary text.
 - **Scratch rows** look like other rows and never show a folder. ⌘W or the right-click menu closes one.
 - **Project mark:** a 5×5 mirrored pixel pattern made from the project's name, in one of eight soft hues. A click on the mark crossfades to another mark and does not fold the group.
@@ -172,7 +175,7 @@ An agent session is a card of up to five lines. Sizes and heights are in `Sessio
 | failed | small mark in the theme's muted red | silent until visited |
 | **needs you** | amber card, plus a dot | the only state that may notify |
 
-- There are no numeric badges, no rings around panes, and no reordering of rows when states change, except inside Pinned, where the user asked for it.
+- There are no numeric badges, no rings around panes, and no reordering of rows when states change. Rows move only inside Pinned and, once built, in the Recent and By date views, where the user asked for it. There a prompt or a finished turn moves a row, never a state.
 - A session the user leaves (for another session or another app) clears *done* and *failed* to idle. Arriving keeps them while the user reads.
 
 **Restoring.** After a launch or a Restart, the sidebar comes back as it was left. Calm checks every saved agent first (DESIGNS.md → A missing fact shows as less, never as a guess), so normally there is nothing to see.
@@ -301,7 +304,7 @@ Motion is on by default, soft and never showy. Settings → Appearance holds one
 | Splits | new panes grow into place. A closed or taken-out pane folds away. The dim, the split icons and the dotted landing fade |
 | Sidebar | when hidden, it peeks in as the pointer reaches the window's left edge and slides away after it leaves (`SidebarPeek`) |
 | Session switching | hold ⌃ and press Tab to cycle sessions in sidebar order over small live previews (⌃⇧Tab goes up). Release ⌃ to settle. A quick ⌃Tab goes straight to the next session (`SessionSwitcher`) |
-| Session cards | cards slide between projects. State changes cross-fade. A new card size eases every card to its height |
+| Session cards | cards slide between projects, and in Pinned, Recent and By date to their new place once the pointer rests. State changes cross-fade. A new card size eases every card to its height |
 | Files and viewer | the files column slides in. A viewed file fades up over the session, and esc fades it back |
 | Arrival card, adaptive background | the card fades in and dissolves on typing. The chrome follows the background color a full-screen app paints |
 

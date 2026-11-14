@@ -185,10 +185,7 @@ final class ControlServer {
         let manager = SessionManager.shared
         switch request.cmd {
         case .list:
-            // No order is promised (specs/CLI.md → `calm list`), and none that follows the
-            // sidebar: it has three views. As started, so the lines come out the same each time.
-            let sessions = manager.workspace.sessions.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
-            return .success(sessions: sessions.map(sessionInfo))
+            return .success(sessions: manager.workspace.sessionsAsStarted.map(sessionInfo))
         case .open:
             return open(request.path)
         case .status:

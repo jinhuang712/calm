@@ -167,6 +167,17 @@ struct SidebarModeTests {
     }
 
     @Test
+    func `the list a script reads is the same in every view`() {
+        var (workspace, all) = fixture()
+        let started = workspace.sessionsAsStarted.map(\.id)
+        #expect(Set(started) == Set(all.map(\.id)))
+        workspace.setMode(.recent)
+        #expect(workspace.sessionsAsStarted.map(\.id) == started)
+        workspace.setMode(.date)
+        #expect(workspace.sessionsAsStarted.map(\.id) == started)
+    }
+
+    @Test
     func `the day the user opens or folds against its default is kept, the default is not`() {
         var workspace = Workspace()
         #expect(workspace.isFolded(.earlier))

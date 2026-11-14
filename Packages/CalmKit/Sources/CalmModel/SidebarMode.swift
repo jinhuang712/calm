@@ -121,6 +121,13 @@ public extension Workspace {
         }
     }
 
+    /// Every session in the order it was started, the same each time. What `calm list` prints:
+    /// it promises no order (specs/CLI.md → `calm list`), and none that follows the sidebar, which
+    /// has three views.
+    var sessionsAsStarted: [Session] {
+        sessions.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
+    }
+
     // MARK: Folding
 
     /// Whether the days view hides `day`'s sessions: the user's choice, else the day's default.

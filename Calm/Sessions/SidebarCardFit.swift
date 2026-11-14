@@ -77,23 +77,9 @@ final class SidebarCardFit {
         }
         guard let geometry, geometry.list > 0, geometry.room > 0 else { return }
         let workspace = manager.workspace
-        let mode = workspace.shownMode
-        let open = workspace.sidebarProjects.filter { !$0.isCollapsed }
-        let days = workspace.daySections().filter { !workspace.isFolded($0.day) }
+        let timed = workspace.shownMode.isTimed
         let pinned = workspace.pinnedIsCollapsed == true ? [] : workspace.pinnedSessions
-        // What the list shows below Pinned, and how many groups it has: the open projects, the
-        // open days, or none in Recent.
-        let list = switch mode {
-        case .projects:
-            Listed(
-                sessions: open.flatMap { workspace.unpinnedSessions(in: $0.id) },
-                groups: workspace.sidebarProjects.count, open: open.count,
-            )
-        case .recent:
-            Listed(sessions: workspace.recentSessions(), groups: 0, open: 0)
-        case .date:
-            Listed(sessions: days.flatMap(\.sessions), groups: workspace.daySections().count, open: days.count)
-        }
+        let list = Listed(in: workspace)
         let rows = pinned + list.sessions
         let cards = rows.filter { $0.agent != nil }
         let scale = Double(InterfaceScale.shared.factor)
@@ -104,7 +90,7 @@ final class SidebarCardFit {
             largest: largest, measured: Double(geometry.list), room: Double(geometry.room),
             cards: { others, pinned in
                 scale * cards.reduce(0) {
-                    $0 + Self.nominalHeight(of: $1, at: $1.cardSize(others: others, pinned: pinned), timed: mode.isTimed)
+                    $0 + Self.nominalHeight(of: $1, at: $1.cardSize(others: others, pinned: pinned), timed: timed)
                 }
             },
             pinnedHeight: { fold in scale * Self.pinnedHeight(of: pinned, at: fold) },
@@ -138,6 +124,27 @@ final class SidebarCardFit {
         let sessions: [Session]
         let groups: Int
         let open: Int
+
+        /// The open projects, the open days, or all of Recent.
+        init(in workspace: Workspace) {
+            switch workspace.shownMode {
+            case .projects:
+                let open = workspace.sidebarProjects.filter { !$0.isCollapsed }
+                sessions = open.flatMap { workspace.unpinnedSessions(in: $0.id) }
+                groups = workspace.sidebarProjects.count
+                self.open = open.count
+            case .recent:
+                sessions = workspace.recentSessions()
+                groups = 0
+                open = 0
+            case .date:
+                let days = workspace.daySections()
+                let open = days.filter { !workspace.isFolded($0.day) }
+                sessions = open.flatMap(\.sessions)
+                groups = days.count
+                self.open = open.count
+            }
+        }
     }
 
     private func show(_ fold: CardFold, pinned: CardFold) {

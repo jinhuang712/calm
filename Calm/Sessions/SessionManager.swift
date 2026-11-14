@@ -26,6 +26,8 @@ final class SessionManager {
 
     /// Holds Pinned's order still under the pointer. The sidebar and the ⌘ numbers both read it.
     let pinnedHold = PinnedOrderHold()
+    /// The same for Recent and By date, which move when a session is touched.
+    let recentHold = RecentOrderHold()
 
     @ObservationIgnored private let store: WorkspaceStore
     @ObservationIgnored private(set) var panes: [Session.ID: TerminalSurfaceView] = [:]
@@ -648,9 +650,10 @@ final class SessionManager {
         scheduleSave()
     }
 
-    /// Sessions in sidebar order, for ⌘1…9 and the ⌃Tab switcher.
+    /// Sessions in sidebar order, for ⌘1…9 and the ⌃Tab switcher: the place on screen, in the view
+    /// that is showing.
     var orderedSessions: [Session] {
-        workspace.sidebarSessions(heldIn: pinnedHold.order)
+        workspace.sidebarSessions(heldIn: pinnedHold.order, frozen: recentHold.order)
     }
 
     // MARK: Saving

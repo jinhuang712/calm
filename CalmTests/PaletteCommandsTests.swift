@@ -237,7 +237,7 @@ struct PaletteCommandsTests {
 
     @Test func `every one of Calm's rows has a short description of its own`() {
         let lines = PaletteRow.allCases.map(\.help)
-        #expect(lines.count == 27)
+        #expect(lines.count == 30)
         #expect(Set(lines).count == lines.count)
         for row in PaletteRow.allCases {
             // One line in the footer, at the largest interface size too: about 70 characters fit.

@@ -124,7 +124,7 @@ struct SidebarModeTests {
         let calm = workspace.projects[0]
         let closed = ClosedSession(all[4], in: workspace)
         workspace.sessions.removeAll { $0.id == all[4].id }
-        let reopened = workspace.reopen(try #require(closed), in: calm.path)
+        let reopened = try workspace.reopen(#require(closed), in: calm.path)
         #expect(workspace.recentSessions().first?.id == reopened.id)
         #expect(reopened.createdAt == all[4].createdAt)
     }

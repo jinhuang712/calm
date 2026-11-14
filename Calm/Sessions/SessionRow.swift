@@ -7,8 +7,10 @@ struct SessionRow: View {
     let session: Session
     let isSelected: Bool
     let style: SidebarStyle
-    /// The project of a pinned row, which names it above the title, since the row has left it.
-    var pinnedIn: Project?
+    /// The project, named above the title (`SessionCard.projectLine`).
+    var projectLine: Project?
+    /// The row is pinned: the pin closes the project line.
+    var isPinned = false
     /// The pointer rests on the row: a long name glides to its end.
     var isHovered = false
     /// On screen beside the session you're in, in a split: lifted like the selected row, with no
@@ -19,13 +21,13 @@ struct SessionRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2.scaled) {
-            if let pinnedIn {
-                PinnedProjectLine(project: pinnedIn, style: style)
+            if let projectLine {
+                ProjectLine(project: projectLine, isPinned: isPinned, style: style)
             }
             line
         }
         .padding(.horizontal, 12.scaled)
-        .frame(height: (pinnedIn == nil ? 40 : 58).scaled)
+        .frame(height: (projectLine == nil ? 40 : 58).scaled)
         .background(
             RoundedRectangle(cornerRadius: 10.scaled, style: .continuous)
                 .fill(session.state == .needsYou ? style.attention.opacity(0.14) : isSelected ? style.selection : .clear),

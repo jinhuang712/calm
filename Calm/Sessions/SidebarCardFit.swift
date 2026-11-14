@@ -77,9 +77,24 @@ final class SidebarCardFit {
         }
         guard let geometry, geometry.list > 0, geometry.room > 0 else { return }
         let workspace = manager.workspace
+        let mode = workspace.shownMode
         let open = workspace.sidebarProjects.filter { !$0.isCollapsed }
+        let days = workspace.daySections().filter { !workspace.isFolded($0.day) }
         let pinned = workspace.pinnedIsCollapsed == true ? [] : workspace.pinnedSessions
-        let rows = pinned + open.flatMap { workspace.unpinnedSessions(in: $0.id) }
+        // What the list shows below Pinned, and how many groups it has: the open projects, the
+        // open days, or none in Recent.
+        let list = switch mode {
+        case .projects:
+            Listed(
+                sessions: open.flatMap { workspace.unpinnedSessions(in: $0.id) },
+                groups: workspace.sidebarProjects.count, open: open.count,
+            )
+        case .recent:
+            Listed(sessions: workspace.recentSessions(), groups: 0, open: 0)
+        case .date:
+            Listed(sessions: days.flatMap(\.sessions), groups: workspace.daySections().count, open: days.count)
+        }
+        let rows = pinned + list.sessions
         let cards = rows.filter { $0.agent != nil }
         let scale = Double(InterfaceScale.shared.factor)
         let now = ProcessInfo.processInfo.systemUptime
@@ -88,12 +103,14 @@ final class SidebarCardFit {
         model.update(
             largest: largest, measured: Double(geometry.list), room: Double(geometry.room),
             cards: { others, pinned in
-                scale * cards.reduce(0) { $0 + Self.nominalHeight(of: $1, at: $1.cardSize(others: others, pinned: pinned)) }
+                scale * cards.reduce(0) {
+                    $0 + Self.nominalHeight(of: $1, at: $1.cardSize(others: others, pinned: pinned), timed: mode.isTimed)
+                }
             },
             pinnedHeight: { fold in scale * Self.pinnedHeight(of: pinned, at: fold) },
             contents: Self.contents(
-                rows: rows, cards: cards, groups: workspace.sidebarProjects.count + (workspace.pinnedSessions.isEmpty ? 0 : 1),
-                open: open.count + (pinned.isEmpty ? 0 : 1), scale: scale,
+                rows: rows, cards: cards, groups: list.groups + (workspace.pinnedSessions.isEmpty ? 0 : 1),
+                open: list.open + (pinned.isEmpty ? 0 : 1), scale: scale,
             ),
             now: now,
         )
@@ -115,6 +132,14 @@ final class SidebarCardFit {
         show(model.otherFold, pinned: model.pinnedFold)
     }
 
+    /// What the list shows below Pinned, in the view that is showing: its rows, how many groups
+    /// it has, and how many of them are open.
+    private struct Listed {
+        let sessions: [Session]
+        let groups: Int
+        let open: Int
+    }
+
     private func show(_ fold: CardFold, pinned: CardFold) {
         guard fold != shown || pinned != shownPinned else { return }
         if settled {
@@ -130,11 +155,12 @@ final class SidebarCardFit {
         }
     }
 
-    private static func nominalHeight(of session: Session, at size: CalmSettings.SessionCardSize) -> Double {
+    /// `timed`: Recent or By date, where every card names its project on a line of its own.
+    private static func nominalHeight(of session: Session, at size: CalmSettings.SessionCardSize, timed: Bool = false) -> Double {
         SessionCardLayout.nominalHeight(
             size: size, state: session.state, hasRecap: session.recap != nil,
             hasProgress: (session.agent?.tail?.progress?.total ?? 0) > 0, hasWorktree: session.worktreeName != nil,
-            shellsRunning: session.shellsStillRunning > 0, isPinned: session.pinnedAt != nil,
+            shellsRunning: session.shellsStillRunning > 0, hasProjectLine: timed || session.pinnedAt != nil,
         )
     }
 

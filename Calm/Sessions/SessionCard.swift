@@ -13,8 +13,11 @@ struct SessionCard: View {
     let style: SidebarStyle
     /// How much the card shows: every line, the state and recap on one line, or the title.
     var size = CalmSettings.SessionCardSize.full
-    /// The project of a pinned card, which names it above the title, since the card has left it.
-    var pinnedIn: Project?
+    /// The project, named on a line above the title: of a pinned card, which has left it, and of
+    /// every card in Recent and By date, which have no group to say it.
+    var projectLine: Project?
+    /// The card is pinned: the pin closes the project line.
+    var isPinned = false
     /// The pointer rests on the card: a long title glides to its end.
     var isHovered = false
     /// The saved row is still being checked against the running agent (only when that takes
@@ -37,8 +40,8 @@ struct SessionCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: (size == .full ? 6 : 4).scaled) {
-            if let pinnedIn {
-                PinnedProjectLine(project: pinnedIn, style: style)
+            if let projectLine {
+                ProjectLine(project: projectLine, isPinned: isPinned, style: style)
             }
             HStack(spacing: 10.scaled) {
                 AgentLogo(agent: agent, state: markState, style: style)

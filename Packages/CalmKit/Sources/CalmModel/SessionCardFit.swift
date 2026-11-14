@@ -172,10 +172,11 @@ public extension SessionCardLayout {
     /// sidebar would rather stay a size too small than scroll.
     static func nominalHeight(
         size: CalmSettings.SessionCardSize, state: SessionState, hasRecap: Bool, hasProgress: Bool, hasWorktree: Bool,
-        shellsRunning: Bool = false, isPinned: Bool = false,
+        shellsRunning: Bool = false, hasProjectLine: Bool = false,
     ) -> Double {
-        // A pinned card names its project on a line above the title, at every size.
-        let projectLine = isPinned ? (size == .full ? 6 : 4) + 16.0 : 0
+        // A pinned card, and every card in Recent and By date, names its project on a line above
+        // the title, at every size.
+        let projectLine = hasProjectLine ? (size == .full ? 6 : 4) + 16.0 : 0
         return projectLine + unpinnedHeight(
             size: size, state: state, hasRecap: hasRecap, hasProgress: hasProgress, hasWorktree: hasWorktree, shellsRunning: shellsRunning,
         )

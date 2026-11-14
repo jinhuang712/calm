@@ -1,4 +1,5 @@
 import AppKit
+import CalmModel
 
 /// The app's menu bar. Terminal commands are sent to the focused pane as libghostty
 /// binding actions, so menus and the user's Ghostty keybindings always agree.
@@ -131,6 +132,7 @@ enum MainMenu {
         menu.addItem(actionItem("Command Palette", #selector(TerminalMenuTarget.toggleCommandPalette(_:)), key: "p"))
         menu.addItem(actionItem("Toggle Sidebar", #selector(TerminalMenuTarget.toggleSidebar(_:)), key: "s", mods: [.command, .control]))
         menu.addItem(actionItem("Toggle Files", #selector(TerminalMenuTarget.toggleFiles(_:)), key: "\\"))
+        menu.addItem(sidebarViewItem())
         menu.addItem(.separator())
         menu.addItem(terminalItem("Bigger", "increase_font_size:1", key: "+"))
         menu.addItem(terminalItem("Smaller", "decrease_font_size:1", key: "-"))
@@ -178,6 +180,21 @@ enum MainMenu {
         item.keyEquivalentModifierMask = mods
         item.representedObject = action
         item.target = TerminalMenuTarget.shared
+        return item
+    }
+
+    /// Sidebar View ▸ Projects, Recent, By date (specs/UIUX.md → Layout), with no key. The one
+    /// showing is checked (`validateMenuItem`).
+    private static func sidebarViewItem() -> NSMenuItem {
+        let item = NSMenuItem(title: "Sidebar View", action: nil, keyEquivalent: "")
+        let submenu = NSMenu(title: "Sidebar View")
+        for mode in SidebarMode.allCases {
+            let choice = NSMenuItem(title: mode.title, action: #selector(TerminalMenuTarget.setSidebarView(_:)), keyEquivalent: "")
+            choice.target = TerminalMenuTarget.shared
+            choice.representedObject = mode.rawValue
+            submenu.addItem(choice)
+        }
+        item.submenu = submenu
         return item
     }
 
@@ -237,6 +254,11 @@ final class TerminalMenuTarget: NSObject {
 
     @objc func toggleSidebar(_: Any?) {
         TerminalWindowManager.shared.focusedController?.toggleSidebar()
+    }
+
+    @objc func setSidebarView(_ sender: NSMenuItem) {
+        guard let mode = (sender.representedObject as? String).flatMap(SidebarMode.init(rawValue:)) else { return }
+        SessionManager.shared.setSidebarMode(mode)
     }
 
     @objc func performTerminalAction(_ sender: NSMenuItem) {
@@ -337,6 +359,9 @@ extension TerminalMenuTarget: NSMenuItemValidation {
         case "start_search": item.title = finding ? "Hide Find" : "Find…"
         case "navigate_search:next", "navigate_search:previous": return finding
         default: break
+        }
+        if item.action == #selector(setSidebarView(_:)) {
+            item.state = item.representedObject as? String == SessionManager.shared.workspace.shownMode.rawValue ? .on : .off
         }
         if item.action == #selector(toggleFindPattern(_:)) {
             let pattern = viewing ? controller?.fileViewer.find.searchesPattern : controller?.find.isPattern

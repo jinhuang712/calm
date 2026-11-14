@@ -138,17 +138,34 @@ extension MainWindowController {
         if manager.workspace.selectedLayout != nil {
             rows.append(PaletteCommand(.welcome, title: "Go to Welcome Page", trailing: "⌘⇧H") { [weak self] in self?.goToWelcomePage() })
         }
-        let groups = manager.workspace.projects
-        let hasPins = !manager.workspace.pinnedSessions.isEmpty
-        let pinsFolded = manager.workspace.pinnedIsCollapsed == true
-        if groups.contains(where: { !$0.isCollapsed }) || (hasPins && !pinsFolded) {
+        let workspace = manager.workspace
+        let hasPins = !workspace.pinnedSessions.isEmpty
+        let pinsFolded = workspace.pinnedIsCollapsed == true
+        // What folds in the view that is showing: projects, days, or in Recent only Pinned.
+        var folds: [Bool] = switch workspace.shownMode {
+        case .projects: workspace.projects.map(\.isCollapsed)
+        case .recent: []
+        case .date: workspace.daySections().map { workspace.isFolded($0.day) }
+        }
+        if hasPins {
+            folds.append(pinsFolded)
+        }
+        if folds.contains(false) {
             rows.append(PaletteCommand(.foldAll, title: "Fold All Groups") { [weak self] in
                 self?.manager.setAllCollapsed(true)
             })
         }
-        if groups.contains(where: \.isCollapsed) || (hasPins && pinsFolded) {
+        if folds.contains(true) {
             rows.append(PaletteCommand(.unfoldAll, title: "Unfold All Groups") { [weak self] in
                 self?.manager.setAllCollapsed(false)
+            })
+        }
+        // The view button's glyph has no name, so the palette gives each view one. The one
+        // showing needs no row.
+        let views: [(SidebarMode, PaletteRow)] = [(.projects, .sidebarProjects), (.recent, .sidebarRecent), (.date, .sidebarDate)]
+        for (mode, row) in views where mode != workspace.shownMode {
+            rows.append(PaletteCommand(row, title: "Sidebar: \(mode.title.capitalized)") { [weak self] in
+                self?.manager.setSidebarMode(mode)
             })
         }
         return rows

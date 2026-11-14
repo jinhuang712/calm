@@ -9,9 +9,9 @@ extension SidebarView {
         if !sessions.isEmpty {
             let isCollapsed = manager.workspace.pinnedIsCollapsed == true
             VStack(alignment: .leading, spacing: 6.scaled) {
-                PinnedGroupHeader(
-                    summary: GroupSummary(sessions.map(\.state)), isCollapsed: isCollapsed, style: style,
-                    toggle: { manager.togglePinnedCollapsed() },
+                FoldHeader(
+                    title: "Pinned", symbol: "pin.fill", summary: GroupSummary(sessions.map(\.state)), isCollapsed: isCollapsed,
+                    style: style, toggle: { manager.togglePinnedCollapsed() },
                 )
                 if !isCollapsed {
                     ForEach(sessions) { session in
@@ -32,8 +32,12 @@ extension SidebarView {
     }
 }
 
-/// Pinned's header, drawn like Scratch's: the group is Calm's, so it has only its chevron.
-private struct PinnedGroupHeader: View {
+/// The header of a group that is Calm's own, drawn like Scratch's: Pinned, and a day of By date. It
+/// has only its chevron. `symbol` stands in the column a project's mark takes; without one the
+/// column stays empty, so the titles of both line up.
+struct FoldHeader: View {
+    let title: String
+    let symbol: String?
     let summary: GroupSummary
     let isCollapsed: Bool
     let style: SidebarStyle
@@ -48,10 +52,11 @@ private struct PinnedGroupHeader: View {
                     .calmFont(size: 9, weight: .semibold)
                     .rotationEffect(.degrees(isCollapsed ? -90 : 0))
                     .frame(width: 10.scaled)
-                Image(systemName: "pin.fill")
+                Image(systemName: symbol ?? "circle")
                     .calmFont(size: 11)
                     .frame(width: 20.scaled)
-                Text("PINNED")
+                    .opacity(symbol == nil ? 0 : 1)
+                Text(title.uppercased())
                     .calmFont(size: 12, weight: .semibold)
                     .tracking(0.7)
                     .lineLimit(1)
@@ -75,16 +80,17 @@ private struct PinnedGroupHeader: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help(isCollapsed ? summary.words : "")
-        .accessibilityLabel("Pinned")
+        .accessibilityLabel(title)
         .accessibilityValue(isCollapsed ? "Collapsed" : "Expanded")
     }
 }
 
-/// The line above a pinned card's title: the project it belongs to, since the card has left it.
-/// Its mark sits in the agent mark's column, its name starts with the title, and the pin closes the
-/// line in the card's top-right corner.
-struct PinnedProjectLine: View {
+/// The line above a card's title: the project it belongs to, since the card is not in its group
+/// (pinned, or in Recent or By date). Its mark sits in the agent mark's column, its name starts
+/// with the title, and a pin closes the line in the card's top-right corner.
+struct ProjectLine: View {
     let project: Project
+    let isPinned: Bool
     let style: SidebarStyle
 
     var body: some View {
@@ -93,16 +99,18 @@ struct PinnedProjectLine: View {
                 .frame(width: SessionCard.indent - 10.scaled)
                 // The mark's click swaps it on a header. On a card, a click opens the session.
                 .allowsHitTesting(false)
-            Text(project.name)
+            Text(project.kind == .scratch ? "Scratch" : project.name)
                 .calmFont(size: 12)
                 .foregroundStyle(style.secondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 4)
-            PinGlyph(style: style)
+            if isPinned {
+                PinGlyph(style: style)
+            }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Pinned, in \(project.name)")
+        .accessibilityLabel(isPinned ? "Pinned, in \(project.name)" : "In \(project.name)")
     }
 }
 

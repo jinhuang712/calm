@@ -195,26 +195,38 @@ struct SidebarView: View {
                     }
                     .padding(.trailing, BuildVariant.isDev ? 0 : 20.scaled)
                 }
-            searchField
-                .padding(.horizontal, 14.scaled)
-                .padding(.bottom, 18.scaled)
-                .overlay(alignment: .bottom) {
-                    // In the gap under the field, so nothing moves when it goes.
-                    if !manager.confirming.isEmpty {
-                        restoringLine
-                            .transition(.opacity)
-                    }
+            // The view button stands beside the field, with an edge of its own, and the field
+            // keeps the rest of the row (specs/UIUX.md → Layout).
+            HStack(spacing: 8.scaled) {
+                ViewButton(mode: manager.workspace.shownMode, style: style, choose: manager.setSidebarMode)
+                searchField
+            }
+            .padding(.horizontal, 14.scaled)
+            .padding(.bottom, 18.scaled)
+            .overlay(alignment: .bottom) {
+                // In the gap under the field, so nothing moves when it goes.
+                if !manager.confirming.isEmpty {
+                    restoringLine
+                        .transition(.opacity)
                 }
-                .animation(Motion.isReduced ? nil : .easeInOut(duration: 0.45), value: manager.confirming.isEmpty)
+            }
+            .animation(Motion.isReduced ? nil : .easeInOut(duration: 0.45), value: manager.confirming.isEmpty)
 
             ScrollView {
                 // Not lazy: a row moving between projects needs both ends laid out to glide.
                 VStack(alignment: .leading, spacing: Self.groupSpacing) {
                     pinnedSection
-                    // Scratch sessions on top, then projects the user made, then directory groups.
-                    ForEach(manager.workspace.sidebarProjects) { project in
-                        projectSection(project)
-                            .modifier(ReorderableSection(id: project.id, model: projectDrag, style: style))
+                    switch manager.workspace.shownMode {
+                    case .projects:
+                        // Scratch sessions on top, then projects the user made, then directory groups.
+                        ForEach(manager.workspace.sidebarProjects) { project in
+                            projectSection(project)
+                                .modifier(ReorderableSection(id: project.id, model: projectDrag, style: style))
+                        }
+                    case .recent:
+                        recentSection
+                    case .date:
+                        dateSection
                     }
                 }
                 .coordinateSpace(.named(Self.listSpace))
@@ -330,12 +342,15 @@ struct SidebarView: View {
     /// Agent sessions get a card; plain shells stay one compact line (specs/UIUX.md → Session cards).
     @ViewBuilder
     private func sessionView(_ session: Session) -> some View {
-        let pinnedIn = session.pinnedAt == nil ? nil : manager.workspace.project(session.projectID)
+        // A card named by its project on a line above the title: pinned ones, which have left
+        // their group, and every one in Recent and By date, which have none.
+        let isPinned = session.pinnedAt != nil
+        let projectLine = isPinned || manager.workspace.shownMode.isTimed ? manager.workspace.project(session.projectID) : nil
         let nameEditor = editing.renamingSessionID == session.id ? AnyView(nameField(session)) : nil
         if let agent = session.agent?.kind {
             SessionCard(
                 session: session, agent: agent, isSelected: session.id == selectedSessionID, style: style,
-                size: session.cardSize(others: shownFold, pinned: shownPinnedFold), pinnedIn: pinnedIn,
+                size: session.cardSize(others: shownFold, pinned: shownPinnedFold), projectLine: projectLine, isPinned: isPinned,
                 isHovered: hoveredSessionID == session.id,
                 isConfirming: manager.confirming.contains(session.id),
                 inView: manager.workspace.sessionsInView.contains(session.id),
@@ -346,7 +361,7 @@ struct SidebarView: View {
         } else {
             SessionRow(
                 session: session, isSelected: session.id == selectedSessionID, style: style,
-                pinnedIn: pinnedIn, isHovered: hoveredSessionID == session.id,
+                projectLine: projectLine, isPinned: isPinned, isHovered: hoveredSessionID == session.id,
                 inView: manager.workspace.sessionsInView.contains(session.id),
                 nameEditor: nameEditor,
             )

@@ -4,7 +4,7 @@ import Testing
 
 /// When Pinned's order stays still under the pointer (specs/FEATURES.md → F2).
 @MainActor
-struct PinnedOrderHoldTests {
+struct OrderHoldTests {
     @Test func `the pointer holds the order it found, and leaving lets go`() {
         let hold = PinnedOrderHold(rest: .seconds(60))
         let first = [UUID(), UUID()]

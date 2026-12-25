@@ -21,6 +21,11 @@ settings:
     ONLY_ACTIVE_ARCH: YES
     CLANG_CXX_LANGUAGE_STANDARD: c++17
     CLANG_CXX_LIBRARY: libc++
+  configs:
+    # Xcode adds get-task-allow (a debugger may attach) to what it builds. Apple refuses to
+    # notarize a program that has it, and a released Calm has no use for it.
+    Release:
+      CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
 
 packages:
   CalmKit:
@@ -159,6 +164,16 @@ targets:
             rm -f "$dest/bin/zmx"
             cp "${PROJECT_DIR}/Frameworks/bin/zmx" "$dest/bin/zmx"
           fi
+          # Both are signed here, with the hardened runtime and no entitlements, or Apple won't
+          # notarize the app that carries them (scripts/developer-id.sh): zmx's download is signed by
+          # the linker only, and Xcode gives a command-line tool an application-identifier, which
+          # only an app with a provisioning profile may claim.
+          sign() { # <tool> <identifier>
+            [[ -x "$dest/bin/$1" ]] || return 0
+            codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" --options runtime --identifier "$2" "$dest/bin/$1"
+          }
+          sign calm com.jinhuang.calm.cli
+          sign zmx com.jinhuang.calm.zmx
     scheme:
       testTargets:
         - CalmTests
@@ -200,3 +215,6 @@ targets:
         # `@testable import Calm` in the tests.
         PRODUCT_MODULE_NAME: CalmCLI
         PRODUCT_BUNDLE_IDENTIFIER: com.jinhuang.calm.cli
+        # The app carries it (Copy Ghostty resources). Installed on its own as well, it would make
+        # an archive of two products, which Xcode can't sign and export as an app.
+        SKIP_INSTALL: YES

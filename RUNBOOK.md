@@ -27,13 +27,17 @@ Calm is not a service, but it has a pipeline that someone must keep working: the
 2. Give the version a section in CHANGELOG.md headed `## X.Y.Z — <date>`. Put each paragraph and item on one line, because a release's notes break lines wherever the text does.
 3. Land it on `main` as one commit.
 4. When CI on `main` is green, push the tag on that commit: `git tag vX.Y.Z <sha>`, `git push origin vX.Y.Z`.
+5. When the tag's run is green, sign and publish the draft it left: `scripts/developer-id.sh release X.Y.Z`. This needs a Mac whose Xcode is signed in to the author's Apple account (Xcode → Settings → Accounts, team 47BS66A423). It asks for no password.
 
 - **Bump only to release, and tag the same day.** Every build reads its version as the release it follows, and the update notice compares versions only. 0.1.5 sat untagged on `main` for eleven days (2026-10-29 to 11-09): each edge and local build in that time called itself 0.1.5, so the real 0.1.5 read as up to date on them.
 
-`.github/workflows/release.yml` does the rest. It checks the tag, builds from source with no cache (so a release proves a fresh clone builds), tests, makes and checks a disk image (`scripts/disk-image.sh`), and publishes. Then it starts `homebrew.yml` and `get.yml`, and restarts the edge build.
+`.github/workflows/release.yml` does the rest. It checks the tag, builds from source with no cache (so a release proves a fresh clone builds), tests, makes and checks a disk image (`scripts/disk-image.sh`), and leaves a draft with an app signed ad hoc. `scripts/developer-id.sh release` has Xcode sign that same app with Developer ID, waits for Apple to notarize it, puts it back into the draft and publishes. `published.yml` then checks the download the way Gatekeeper does, restarts the edge build, and starts `homebrew.yml` and `get.yml`.
 
 - **Before you push the tag,** run the whole tree's lint, build and test locally. A release once went red on a long line in a pulled commit.
 - **If CI fails after the tag,** fix it on `main`, delete the tag, and tag the new commit.
+- **Never publish the draft by hand.** Its app is signed ad hoc until step 5. `published.yml` goes red on one that Gatekeeper refuses, and the cask and the edge build then stay as they were.
+- **The certificate** is Apple's cloud-managed Developer ID (G2, valid to 2028-01-22). It is in no keychain. Xcode renews it, and what it signed keeps opening after it expires.
+- **Try signing without a release:** `scripts/developer-id.sh notarize <Calm.app or .dmg> <folder>` (`sign` leaves Apple's check out).
 
 ## The four ways to install
 
@@ -42,13 +46,13 @@ The user's steps for each way are in [INSTALL.md](INSTALL.md). This section is h
 | Way | What it does | Where it is built |
 |---|---|---|
 | `get.sh` (the one line) | Installs the newest `vMAJOR.MINOR.PATCH` release, checked against the asset's sha256, then swaps the app the way `install.sh` does. Refuses a Calm that Homebrew installed, and a Mac older than macOS 14.5 | The repository's root |
-| Homebrew | `brew install --cask jinhuang712/tap/calm`. `homebrew.yml` points the cask in the tap at the release, with a deploy key that can write to the tap only. The cask does not remove the download mark, so its caveats give the `xattr` line | `jinhuang712/homebrew-tap` |
-| The disk image | `Calm-<version>.dmg` on the release page | `release.yml` |
+| Homebrew | `brew install --cask jinhuang712/tap/calm`. `homebrew.yml` points the cask in the tap at the release, with a deploy key that can write to the tap only. The cask does not remove the download mark, so its caveats give the `xattr` line that 0.1.5 needs | `jinhuang712/homebrew-tap` |
+| The disk image | `Calm-<version>.dmg` on the release page | `release.yml`, then signed by `scripts/developer-id.sh` |
 | `install.sh` | Builds a Release Calm into `/Applications` and links `calm` into `~/.local/bin` | A local checkout |
 
 - `get.sh` runs `/usr/bin/xattr` by path, because Homebrew's python `xattr` has no `-r`. It runs only from `main()` at its end, so a download cut short runs nothing.
 - `install.sh` refuses an app whose resource bundles differ from the ones just built, swaps with two renames so a failed copy never leaves no Calm, and unregisters and deletes the build it copied from.
-- Homebrew's own cask list takes only apps that pass Gatekeeper, so Calm has its own tap until it has a Developer ID.
+- Homebrew's own cask list takes only apps that pass Gatekeeper, so Calm has had its own tap.
 
 ## Edge builds
 
@@ -68,7 +72,7 @@ The newest `main` for a Mac with no Xcode: `curl -fsSL https://raw.githubusercon
 3. Never pass `--restart`, and never quit or launch the installed Calm yourself.
 
 - The old app is moved aside (`.Calm.app.previous-<time>`) while a Calm runs from it, and Calm 0.1.2 and later remove it when they quit. For an older Calm or a crash, the installers leave a waiter. `scripts/moved-copy-check.sh` measures it, and `get.yml` checks it.
-- A real fix waits for a stable signature (Developer ID).
+- A stable signature (Developer ID) may fix it. Releases after 0.1.5 have one, and `./install.sh` builds do not. Not yet verified.
 
 ## Move the Ghostty pin
 

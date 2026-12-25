@@ -137,7 +137,7 @@ Not yet used in real life: the OpenCode plugin has run only against a fake conte
 | Reaching a session from another device (`calm attach`, `calm watch`) | Whether a second client of another size breaks Calm's pane (not checked) | ⬜ not yet |
 | Telling a nested pi or OpenCode from the session's own | `calm status --agent …` sends no process ancestors, so a nested agent of the same kind is not told apart | ⬜ not yet |
 | Whether a subagent's tool calls fire the parent's hooks | The live line shows the parent's steps. A real check with Claude Code is needed | ⬜ not yet |
-| A Developer ID build, notarization and Sparkle | An Apple Developer Program account. It also decides whether grants survive updates | ⬜ not yet |
+| Signing in CI, so edge builds are signed and a release needs no Mac | An App Store Connect API key as a secret, and whether Xcode's cloud signing accepts one (Apple's forum has a report that it did not) | ⬜ not yet |
 | A first-minute check for a new user (G10) | A new user to watch | ⬜ not yet |
 
 ## Later

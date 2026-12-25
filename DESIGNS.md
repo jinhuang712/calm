@@ -399,20 +399,21 @@ Calm has no server and no account. It holds the user's conversations, folders an
 - **Instead of:** writing the caller's file from the app.
 - **Why:** macOS gives each process its own folder permissions. `calm screenshot` returns the PNG over the socket and the CLI writes the file.
 
-### Each build's first launch asks for every permission once
+### The first launch asks for every permission once, and so does each ad hoc build's
 
 - **Instead of:** asking when a feature first needs one (decided 2026-10-12).
-- **Why:** no prompt then arrives in the middle of work. Reading a guarded folder is what makes macOS ask, so Calm reads Documents, Desktop and Downloads one after another and records which build it asked. Calm is signed ad hoc, so each build has a new code hash and macOS drops the old grants (see the next section). Asking once for a flag meant the first install asked and every update surprised the user later. Afterwards, until the next build, guarded folders are read only when the user opens them. Screen Recording is not asked: Calm never captures the screen, and a program run in a shell that does asks as Calm when it runs.
+- **Why:** no prompt then arrives in the middle of work. Reading a guarded folder is what makes macOS ask, so Calm reads Documents, Desktop and Downloads one after another and records which app it asked, by the signature's designated requirement: the rule macOS itself tells apps apart by. A release signed with Developer ID stays the same app through its updates. A build signed ad hoc is a new app each time, and macOS drops the old grants (see The signature is Developer ID, made by Xcode, below). Asking once for a flag meant the first install asked and every update surprised the user later. Afterwards, guarded folders are read only when the user opens them. Screen Recording is not asked: Calm never captures the screen, and a program run in a shell that does asks as Calm when it runs.
 
 ### The update installer is the install script
 
 - **Instead of:** Sparkle, or a copy of the logic in Swift (decided 2026-10-12).
-- **Why:** `get.sh` already checks the hash, swaps the app and removes the quarantine mark, and a Swift copy would drift. Sparkle needs a signing key, an appcast and a framework, and gains little while the app is signed ad hoc. Calm never installs on its own.
+- **Why:** `get.sh` already checks the hash, swaps the app and removes the quarantine mark, and a Swift copy would drift. Sparkle needs a signing key, an appcast and a framework, and brings nothing `get.sh` lacks. Calm never installs on its own.
 
-### The signature is ad hoc, and Calm asks for no password
+### The signature is Developer ID, made by Xcode, and nothing asks for a password
 
-- **Instead of:** a self-signed certificate (decided 2026-09-29).
-- **Why:** every `codesign` run then asked for the login keychain password, and an app that asks for a password again and again looks like malware. The cost is that macOS asks for folder access again after each update, until a Developer ID build exists.
+- **Instead of:** a self-signed certificate (rejected 2026-09-29), or a Developer ID key in the keychain or in GitHub's secrets (decided 2026-12-25).
+- **Why:** with the self-signed certificate every `codesign` run asked for the login keychain password, and an app that asks for a password again and again looks like malware. Xcode signs with Apple's cloud-managed certificate instead: the key stays with Apple, so there is no password to type and no key to leak or renew. The cost is that a release is signed on a Mac with the author's Apple account in Xcode, one command after CI has built it (`scripts/developer-id.sh`).
+- **Builds with no such Mac behind them stay ad hoc:** edge builds, `./install.sh` and anyone's own build. macOS asks for folder access again after each of those.
 
 ## 8. A test never touches the user's machine
 

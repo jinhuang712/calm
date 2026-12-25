@@ -413,7 +413,7 @@ Calm has no server and no account. It holds the user's conversations, folders an
 
 - **Instead of:** a self-signed certificate (rejected 2026-09-29), or a Developer ID key in the keychain or in GitHub's secrets (decided 2026-12-25).
 - **Why:** with the self-signed certificate every `codesign` run asked for the login keychain password, and an app that asks for a password again and again looks like malware. Xcode signs with Apple's cloud-managed certificate instead: the key stays with Apple, so there is no password to type and no key to leak or renew. The cost is that a release is signed on a Mac with the author's Apple account in Xcode, one command after CI has built it (`scripts/developer-id.sh`).
-- **Builds with no such Mac behind them stay ad hoc:** edge builds, `./install.sh` and anyone's own build. macOS asks for folder access again after each of those.
+- **Builds with no such Mac behind them stay ad hoc:** edge builds and anyone's own build. macOS asks for folder access again after each of those. On the author's Mac `./install.sh` signs too, once `git config calm.sign true` is set in the clone (decided 2026-12-25). It is not notarized, because macOS asks for that only of a download.
 
 ## 8. A test never touches the user's machine
 

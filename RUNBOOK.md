@@ -37,6 +37,7 @@ Calm is not a service, but it has a pipeline that someone must keep working: the
 - **If CI fails after the tag,** fix it on `main`, delete the tag, and tag the new commit.
 - **Never publish the draft by hand.** Its app is signed ad hoc until step 5. `published.yml` goes red on one that Gatekeeper refuses, and the cask and the edge build then stay as they were.
 - **The certificate** is Apple's cloud-managed Developer ID (G2, valid to 2028-01-22). It is in no keychain. Xcode renews it, and what it signed keeps opening after it expires.
+- **Sign local installs too:** `git config calm.sign true`, once per clone. `./install.sh` then signs every build (about a minute more, and it needs the network). When Xcode can't sign, nothing is installed, and `--no-sign` installs ad hoc.
 - **Try signing without a release:** `scripts/developer-id.sh notarize <Calm.app or .dmg> <folder>` (`sign` leaves Apple's check out).
 
 ## The four ways to install
@@ -72,7 +73,7 @@ The newest `main` for a Mac with no Xcode: `curl -fsSL https://raw.githubusercon
 3. Never pass `--restart`, and never quit or launch the installed Calm yourself.
 
 - The old app is moved aside (`.Calm.app.previous-<time>`) while a Calm runs from it, and Calm 0.1.2 and later remove it when they quit. For an older Calm or a crash, the installers leave a waiter. `scripts/moved-copy-check.sh` measures it, and `get.yml` checks it.
-- A stable signature (Developer ID) may fix it. Releases after 0.1.5 have one, and `./install.sh` builds do not. Not yet verified.
+- A stable signature (Developer ID) may fix it. Releases after 0.1.5 have one, and so do `./install.sh` builds where `calm.sign` is set. Not yet verified.
 
 ## Move the Ghostty pin
 

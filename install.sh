@@ -4,6 +4,11 @@
 #   ./install.sh --dir ~/Applications --bin-dir /usr/local/bin
 #   ./install.sh --no-cli            # skip the `calm` link (Calm's own shells have $CALM_CLI anyway)
 #   ./install.sh --restart           # also quit a running Calm and open the new one
+#   ./install.sh --sign              # signed with the author's Developer ID, by Xcode (--no-sign: ad hoc)
+#
+# Signed, each install is the same app to macOS, which then keeps the folder access you gave the
+# last one. It needs a Mac whose Xcode has that Apple account. `git config calm.sign true` makes
+# it this clone's default. Without it a build is signed ad hoc, as anyone's is.
 #
 # A running Calm isn't quit, but it is out of date once the new app is on disk. Until it
 # restarts, its shells can lose access to Documents, Desktop and Downloads ("Operation not
@@ -20,8 +25,10 @@ app_dir="/Applications"
 bin_dir="$HOME/.local/bin"
 link_cli=1
 restart=0
+# This clone's own setting, in .git/config, where no other clone sees it.
+sign="$(git config --type=bool calm.sign 2>/dev/null || echo false)"
 
-usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -29,6 +36,8 @@ while [[ $# -gt 0 ]]; do
     --bin-dir) bin_dir="${2:?--bin-dir needs a folder}"; shift 2 ;;
     --no-cli) link_cli=0; shift ;;
     --restart) restart=1; shift ;;
+    --sign) sign=true; shift ;;
+    --no-sign) sign=false; shift ;;
     -h | --help) usage; exit 0 ;;
     *) echo "install.sh: unknown option $1" >&2; usage >&2; exit 64 ;;
   esac
@@ -100,6 +109,17 @@ for bundle in "$products"/*.bundle; do
   fi
 done
 
+# Not installed ad hoc instead when this fails: macOS would take that for another app, and forget
+# the folder access it keeps for the signed one.
+app="$built"
+if [[ "$sign" == true ]]; then
+  scripts/developer-id.sh sign "$built" "$derived/Signed" || {
+    echo "install.sh: not installing. To install this build signed ad hoc, run again with --no-sign." >&2
+    exit 1
+  }
+  app="$derived/Signed/Calm.app"
+fi
+
 target="$app_dir/Calm.app"
 was_running=0
 if pgrep -xq Calm; then
@@ -125,7 +145,7 @@ step "Installing to $target"
 mkdir -p "$app_dir"
 staging="$app_dir/.Calm.app.installing"
 rm -rf "$staging"
-ditto "$built" "$staging"
+ditto "$app" "$staging"
 if [[ -e "$target" ]]; then
   mv "$target" "$app_dir/.Calm.app.previous-$(date +%Y%m%d-%H%M%S)-$$"
 fi
@@ -136,8 +156,11 @@ mv "$staging" "$target"
 # worktree. So the build it was copied from goes (the next install puts it together afresh
 # anyway), and the installed one is registered.
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-"$lsregister" -u "$built" >/dev/null 2>&1 || true
-rm -rf "$built"
+for copy in "$built" "$derived/Signed/Calm.app"; do
+  [[ -e "$copy" ]] || continue
+  "$lsregister" -u "$copy" >/dev/null 2>&1 || true
+  rm -rf "$copy"
+done
 "$lsregister" -f "$target" >/dev/null 2>&1 || true
 # lsof names each running Calm's program file where it is now, moved or not. A copy nothing runs
 # from goes now; one a Calm runs from goes once it quits.

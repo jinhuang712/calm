@@ -6,7 +6,7 @@ import Security
 /// in the middle of work: a notification when an agent needs you, or "Calm would like to access
 /// files in your Documents folder" when a shell first lists it. macOS keeps each answer for as
 /// long as the app is the same one to it. A release is signed with Developer ID, so it stays the
-/// same one through its updates and is asked once. A build signed ad hoc (edge, `./install.sh`)
+/// same one through its updates and is asked once. A build signed ad hoc (edge, or anyone's own)
 /// is a new app each time, so each asks again, once.
 @MainActor
 enum FirstLaunchPermissions {

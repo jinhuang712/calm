@@ -12,6 +12,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 team="${CALM_TEAM_ID:-47BS66A423}"
+lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 fail() { echo "developer-id.sh: $*" >&2; exit 1; }
 step() { printf '\033[1m==>\033[0m %s\n' "$*"; }
@@ -21,6 +22,10 @@ work="$(mktemp -d -t calm-developer-id)"
 mounted=""
 cleanup() {
   [[ -z "$mounted" ]] || hdiutil detach -quiet "$mounted" || true
+  # The copies Xcode writes can end up registered with macOS, which may start any copy it knows for
+  # the bundle ID (install.sh tells how an old one came back), so they are taken back first. macOS
+  # knows them by their real path: $TMPDIR leads through a link.
+  find "$(cd "$work" && pwd -P)" -type d -name Calm.app -prune -exec "$lsregister" -u {} \; >/dev/null 2>&1 || true
   rm -rf "$work"
 }
 trap cleanup EXIT

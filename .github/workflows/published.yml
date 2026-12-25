@@ -1,0 +1,47 @@
+name: Published
+
+# What follows a release once `scripts/developer-id.sh release X.Y.Z` has published it (RUNBOOK.md
+# → Cut a release). First its disk image is checked the way a stranger's Mac does: with the
+# browser's download mark on, Gatekeeper must accept the app. Then the edge build is replaced, the
+# Homebrew cask follows (homebrew.yml), and get.yml tries the one-line install.
+# edge.yml publishes with the workflow's own token, which starts no workflow, so `edge` never
+# comes here; the tag is checked all the same.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  actions: write # to start edge.yml, homebrew.yml and get.yml
+
+jobs:
+  check:
+    if: startsWith(github.event.release.tag_name, 'v')
+    runs-on: macos-26
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the disk image
+        run: |
+          gh release download "$TAG" --pattern "Calm-${TAG#v}.dmg" --dir "$RUNNER_TEMP"
+          scripts/disk-image.sh check "$RUNNER_TEMP/Calm-${TAG#v}.dmg" "${TAG#v}" notarized
+
+      # The edge build (edge.yml) says the version of the release before this one, so it goes, tag
+      # and all, and edge.yml builds the newest main again, which now follows this release.
+      - name: Replace the edge build
+        run: |
+          if gh release view edge >/dev/null 2>&1; then
+            gh release delete edge --cleanup-tag --yes
+          fi
+          gh workflow run edge.yml --ref main
+
+      # Started this way, they run; a push by this token wouldn't start them.
+      - name: Homebrew and get.sh
+        run: |
+          gh workflow run homebrew.yml --ref main -f version="${TAG#v}"
+          gh workflow run get.yml --ref main

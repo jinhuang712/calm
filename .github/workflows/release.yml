@@ -3,13 +3,13 @@ name: Release
 # A release is a tag, vX.Y.Z, pushed on a commit of main (RUNBOOK.md → Cut a release). This builds
 # that commit the way the README tells a new user to, with nothing cached: Ghostty's engine from
 # source, its downloads from their hosts. It runs the tests, builds the Release app install.sh
-# installs, puts that app on a disk image and checks it as a download, and only then publishes
-# the version's CHANGELOG section as the release's notes, with the disk image attached. Last it
-# has homebrew.yml point the Homebrew cask at it, and get.yml try the one-line install. The app
-# is signed ad hoc, as every build here is: Developer ID signing waits for an Apple Developer
-# account (plans/ROADMAP.md → Later), and README → Install says how to open it until then.
-# Run it by hand (workflow_dispatch) for a dry run: everything but the publishing, with the disk
-# image kept as the run's artifact.
+# installs, puts that app on a disk image and checks it as a download, and only then drafts the
+# release: the version's CHANGELOG section as its notes, with the disk image attached. The app in
+# it is signed ad hoc, as every build here is, because the Developer ID needs a Mac with the
+# author's Apple account in Xcode. There `scripts/developer-id.sh release X.Y.Z` signs that same
+# app, has Apple notarize it and publishes the draft, and published.yml does the rest.
+# Run it by hand (workflow_dispatch) for a dry run: everything but the draft, with the disk image
+# kept as the run's artifact.
 
 on:
   push:
@@ -18,7 +18,6 @@ on:
 
 permissions:
   contents: write
-  actions: write # to start homebrew.yml
 
 concurrency:
   group: release-${{ github.ref }}
@@ -140,7 +139,7 @@ jobs:
           path: ${{ steps.dmg.outputs.dmg }}
           retention-days: 7
 
-      - name: Publish
+      - name: Draft the release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -151,28 +150,6 @@ jobs:
           # Before 1.0 a release is a preview, so GitHub doesn't call it the latest stable one.
           prerelease=()
           [[ "$VERSION" == 0.* ]] && prerelease=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Calm Terminal $VERSION" \
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Calm Terminal $VERSION" \
             --notes-file "$NOTES" "${prerelease[@]}" "$DMG"
-
-      # The edge build (edge.yml) says the version of the release before this one, so it goes, tag
-      # and all, and edge.yml builds the newest main again, which now follows this release.
-      - name: Replace the edge build
-        if: github.ref_type == 'tag'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view edge >/dev/null 2>&1; then
-            gh release delete edge --cleanup-tag --yes
-          fi
-          gh workflow run edge.yml --ref main
-
-      # The Homebrew cask follows the release (homebrew.yml), and get.yml installs it the one-line
-      # way on a clean runner. Started this way, they run; a push by this token wouldn't start them.
-      - name: Homebrew and get.sh
-        if: github.ref_type == 'tag'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          gh workflow run homebrew.yml --ref main -f version="$VERSION"
-          gh workflow run get.yml --ref main
+          echo "Drafted. To sign and publish it, on the Mac with the Apple account in Xcode: \`scripts/developer-id.sh release $VERSION\`" >> "$GITHUB_STEP_SUMMARY"

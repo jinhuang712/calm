@@ -5,7 +5,7 @@ name: Get
 # `calm` linked and Calm starting. Then again while that Calm runs, which must keep the running
 # app aside, say to restart, and delete the moved copy once that Calm quits; and once more for a
 # version into another folder.
-# release.yml starts it once it has published (fetching get.sh as the README does); it also runs
+# published.yml starts it after a release (fetching get.sh as the README does); it also runs
 # when get.sh changes (piping this checkout's, since raw.githubusercontent.com caches).
 
 on:

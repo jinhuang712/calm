@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Puts an installed Calm.app on a disk image, and checks a disk image as a download.
 #   scripts/disk-image.sh make <Calm.app> <volume name> <out.dmg>
-#   scripts/disk-image.sh check <Calm.dmg> <version the app must say>
-# Shared by release.yml (a tag's disk image) and edge.yml (the newest main's), so both ship what
-# the same checks passed. `check` starts a Calm and kills every Calm afterwards, so it runs only
-# on a CI runner ($CI is set there), never on a Mac someone works on.
+#   scripts/disk-image.sh check <Calm.dmg> <version the app must say> [notarized]
+# Shared by release.yml (a tag's disk image), edge.yml (the newest main's) and published.yml (a
+# release's, signed: `notarized`), so all ship what the same checks passed. `check` starts a Calm
+# and kills every Calm afterwards, so it runs only on a CI runner ($CI is set there), never on a
+# Mac someone works on.
 set -euo pipefail
 
 fail() { echo "disk-image.sh: $*" >&2; exit 1; }
@@ -28,10 +29,12 @@ make() {
 }
 
 # As someone who downloads it gets it: a browser marks the file quarantined, and what is copied
-# off it carries the mark. The README's xattr step takes it off; the app must then be whole, the
+# off it carries the mark. Gatekeeper must accept a notarized app with the mark on. INSTALL.md's
+# xattr step takes the mark off any other (and off this one too, since macOS asks before it opens
+# a download the first time, and nobody answers on a runner); the app must then be whole, the
 # version it says, and start and answer its calm.
 check() {
-  local dmg="${1:?check needs the .dmg}" version="${2:?check needs a version}"
+  local dmg="${1:?check needs the .dmg}" version="${2:?check needs a version}" signing="${3:-}"
   [[ -n "${CI:-}" ]] || fail "check starts and kills Calm; run it only on a CI runner."
   local work mount app built listed=""
   work="$(mktemp -d -t calm-dmg-check)"
@@ -46,9 +49,13 @@ check() {
   if ! xattr -r -l "$app" | grep -q com.apple.quarantine; then
     xattr -w -r com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;" "$app"
   fi
+  if [[ "$signing" == notarized ]]; then
+    xcrun stapler validate "$app" || fail "the app carries no notarization ticket"
+    spctl --assess --type execute --verbose=2 "$app" || fail "Gatekeeper refuses the app"
+  fi
   /usr/bin/xattr -dr com.apple.quarantine "$app"
   if xattr -r -l "$app" | grep -q com.apple.quarantine; then
-    fail "the README's xattr step left a quarantine mark"
+    fail "INSTALL.md's xattr step left a quarantine mark"
   fi
   codesign --verify --deep --strict --verbose=2 "$app"
   built="$(defaults read "$app/Contents/Info" CFBundleShortVersionString)"
@@ -69,5 +76,5 @@ check() {
 
 case "${1:-}" in
   make | check) action="$1"; shift; "$action" "$@" ;;
-  *) echo "usage: scripts/disk-image.sh make <Calm.app> <volume name> <out.dmg> | check <Calm.dmg> <version>" >&2; exit 64 ;;
+  *) echo "usage: scripts/disk-image.sh make <Calm.app> <volume name> <out.dmg> | check <Calm.dmg> <version> [notarized]" >&2; exit 64 ;;
 esac

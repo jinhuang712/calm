@@ -1,7 +1,7 @@
 name: Homebrew
 
 # Points the cask in jinhuang712/homebrew-tap at a published release's disk image: its version and
-# the sha256 of the file as GitHub serves it. release.yml starts this once it has published; run
+# the sha256 of the file as GitHub serves it. published.yml starts this after a release; run
 # it by hand to do it again. The tap's own workflow then installs the cask on a clean runner.
 # It pushes with HOMEBREW_TAP_KEY, a deploy key that can write to the tap and nothing else.
 

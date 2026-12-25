@@ -6,7 +6,7 @@ name: Edge
 # the last release's with the commit it was built from (0.1.0-dc970ac, stamped into the sources
 # before the build), the tag moves to each new build, and CHANGELOG.md doesn't describe it. Calm's
 # update notice reads that version as the release it follows, and get.sh's default skips the
-# build, since its tag isn't vX.Y.Z. release.yml removes the `edge` release when a new release
+# build, since its tag isn't vX.Y.Z. published.yml removes the `edge` release when a new release
 # is published and starts this workflow again, so no build of an older version stays.
 # The build is the one install.sh makes, with the engine from CI's cache (a miss builds it, as a
 # release does), and the disk image gets release.yml's checks (scripts/disk-image.sh). The tests

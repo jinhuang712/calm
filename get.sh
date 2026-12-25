@@ -165,9 +165,9 @@ main() {
     mv "$target" "$app_dir/.Calm.app.previous-$(date +%Y%m%d-%H%M%S)-$$"
   fi
   mv "$staging" "$target"
-  # Calm isn't signed with a Developer ID yet, so macOS won't open it with a download mark on it.
-  # curl leaves none, but a copy made through a browser would. /usr/bin/xattr, not whatever
-  # `xattr` is first on PATH: Homebrew's python xattr has no -r.
+  # 0.1.5 and older, and every edge build, aren't signed with a Developer ID, so macOS won't open
+  # one with a download mark on it. curl leaves none, but a copy made through a browser would.
+  # /usr/bin/xattr, not whatever `xattr` is first on PATH: Homebrew's python xattr has no -r.
   /usr/bin/xattr -dr com.apple.quarantine "$target"
   local lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
   "$lsregister" -f "$target" >/dev/null 2>&1 || true
